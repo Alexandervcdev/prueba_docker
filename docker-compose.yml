@@ -1,0 +1,29 @@
+services:
+    pruebatecsupermercado:
+        build: PruebaTecSupermercado
+        mem_limit: 512m
+        ports:
+            - "8080:8080"
+        environment:
+            DB_URL: jdbc:mysql://tecsupermercado:3306/supermercado?createDatabaseIfNotExist=true&serverTimezone=UTC
+            DB_USER_NAME: subaru
+            DB_PASSWORD: Emilia1170@
+        restart: always
+        depends_on:
+            tecsupermercado:
+                condition: service_healthy
+                
+    tecsupermercado:
+        image: mysql:8.0.33
+        ports:
+            - "3307:3306"
+        environment:
+            MYSQL_USER: subaru
+            MYSQL_ROOT_PASSWORD: 1234
+            MYSQL_PASSWORD: Emilia1170@
+            MYSQL_DATABASE: supermercado
+        restart: always
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+            timeout: 10s
+            retries: 10

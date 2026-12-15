@@ -1,0 +1,33 @@
+version: '3' # Versión de la sintaxis de Compose
+
+# Define los servicios (contenedores) que levantará Docker Compose:
+# por ejemplo, la app de Spring Boot y la base de datos MySQL.
+services:
+  pruebatecsupermercado: # Nombre del servicio en minúsculas (no sale de spring.application.name)
+    build: PruebaTecSupermercado # Carpeta donde está el Dockerfile que construye la imagen de la app
+    mem_limit: 512m # Límite de memoria RAM para el contenedor
+    ports:
+      - "8080:8080" # Puerto del host : puerto del contenedor
+    environment: # Variables que recibe la app Spring Boot (pueden mapearse en application.properties/yml)
+      DB_URL: jdbc:mysql://clinica_vet:3306/clinica_veterinaria?createDatabaseIfNotExist=true&serverTimezone=UTC
+      DB_USER_NAME: subaru
+      DB_PASSWORD: Emilia1170@
+    restart: always
+    depends_on:
+      clinica_vet:
+        condition: service_healthy # Espera a que MySQL pase su healthcheck antes de iniciar la app
+
+  clinica_vet: # Nombre del servicio de MySQL (sirve como host dentro de la red de Docker)
+    image: mysql:8.0.33 # Imagen oficial de MySQL 8.0.33 (compatible con driver MySQL 8.x en Spring Boot)
+    ports:
+      - "3307:3306" # 3307 en tu PC hacia el 3306 interno de MySQL
+    environment: # Variables para inicializar MySQL la primera vez que se crea el volumen/contenedor
+      MYSQL_ROOT_PASSWORD: 1234
+      MYSQL_USER: subaru
+      MYSQL_PASSWORD: Emilia1170@
+      MYSQL_DATABASE: clinica_veterinaria
+    restart: always
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 10s
+      retries: 10
